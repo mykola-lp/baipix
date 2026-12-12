@@ -934,23 +934,30 @@ export function createActions(editor: Editor) {
     async shareLink() {
       // The whole file, all its boards and frames.
       const baseUrl = `${location.origin}${location.pathname}`;
-      const result = await encodeShareUrl(fileToJson(editor.fileBoards()), baseUrl);
-      if (!result.ok) {
-        toast(t('toast.shareTooLarge'), {
-          label: t('toast.shareTooLargeAction'),
-          run: () => {
-            const filename = `${safeFileName(fileNameOf(doc()))}${FILE_EXTENSION}`;
-            void report(filename, saveFile(filename, fileToJson(editor.fileBoards()), 'application/json'));
-          },
-        });
+      const fileJson = fileToJson(editor.fileBoards());
+      const result = await encodeShareUrl(fileJson, baseUrl);
+
+      if (result.ok) {
+        const copied = await copyText(result.url);
+
+        if (copied) {
+          toast(t('toast.shareCopied'));
+          return;
+        }
+
+        toast(t('toast.shareClipboardFailed'));
         return;
       }
 
-      if (await copyText(result.url)) {
-        toast(t('toast.shareCopied'));
-      } else {
-        toast(t('toast.shareClipboardFailed'));
-      }
+      toast(t('toast.shareTooLarge'), {
+        label: t('toast.shareTooLargeAction'),
+        run: () => {
+          const filename = `${safeFileName(fileNameOf(doc()))}${FILE_EXTENSION}`;
+          const fileJson = fileToJson(editor.fileBoards());
+
+          void report(filename, saveFile(filename, fileJson, 'application/json'));
+        },
+      });
     },
 
     /** Each of the given files as its own .baipix, in one .zip: a copy of the drawings kept in the browser. */

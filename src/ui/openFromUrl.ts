@@ -6,7 +6,10 @@ import { toast } from './uiStore';
 
 async function openSharedFromHash(editor: Editor): Promise<boolean> {
   const payload = extractSharePayload(location.hash);
-  if (!payload) return false;
+
+  if (!payload) {
+    return false;
+  }
 
   // Take the payload out of the address right away, so a reload doesn't open it a second time.
   history.replaceState(history.state, '', `${location.pathname}${location.search}`);
@@ -14,8 +17,14 @@ async function openSharedFromHash(editor: Editor): Promise<boolean> {
   try {
     const text = await decodeSharePayload(payload);
     const docs = fileFromJson(text);
+
     editor.addDocuments(docs);
-    toast(t('toast.opened', { name: docs[0].board?.fileName ?? docs[0].name }));
+
+    const firstDocument = docs[0];
+    const boardFileName = firstDocument.board?.fileName;
+    const documentName = boardFileName ?? firstDocument.name;
+    toast(t('toast.opened', { name: documentName }));
+
     return true;
   } catch {
     toast(t('toast.shareInvalid'));
