@@ -1,4 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createDocument } from '../src/engine/document';
+import { encodeShareUrl } from '../src/io/shareLink';
+import { fileToJson } from '../src/storage/fileFormat';
 
 const toast = vi.fn();
 vi.mock('../src/ui/uiStore', () => ({ toast }));
@@ -36,5 +39,43 @@ describe('openFromUrl', () => {
 
     await expect(openFromUrl({ addDocuments: vi.fn() } as never)).resolves.toBe(false);
     expect(toast).toHaveBeenCalledWith('This is not a valid .baipix file.');
+  });
+
+  it('opens a valid drawing from the #share= hash and clears the hash', async () => {
+    const doc = createDocument('Shared Sprite', 4, 4);
+    const encoded = await encodeShareUrl(fileToJson([doc]), 'https://baipix.app/app/');
+    expect(encoded.ok).toBe(true);
+    if (!encoded.ok) return;
+
+    const hash = encoded.url.slice(encoded.url.indexOf('#'));
+    const replaceState = vi.fn();
+    vi.stubGlobal('location', {
+      href: encoded.url,
+      origin: 'https://baipix.app',
+      pathname: '/app/',
+      search: '',
+      hash,
+    });
+    vi.stubGlobal('history', { replaceState });
+
+    const addDocuments = vi.fn();
+    await expect(openFromUrl({ addDocuments } as never)).resolves.toBe(true);
+    expect(replaceState).toHaveBeenCalledWith(undefined, '', '/app/');
+    expect(addDocuments).toHaveBeenCalledTimes(1);
+    expect(addDocuments.mock.calls[0][0][0].name).toBe('Shared Sprite');
+    expect(toast).toHaveBeenCalledWith('Shared Sprite opened.');
+  });
+
+  it('reports an error when the #share= hash is corrupted', async () => {
+    vi.stubGlobal('location', {
+      href: 'https://baipix.app/app/#share=not-valid-data',
+      origin: 'https://baipix.app',
+      pathname: '/app/',
+      search: '',
+      hash: '#share=not-valid-data',
+    });
+
+    await expect(openFromUrl({ addDocuments: vi.fn() } as never)).resolves.toBe(false);
+    expect(toast).toHaveBeenCalledWith('This share link is invalid or corrupted.');
   });
 });
