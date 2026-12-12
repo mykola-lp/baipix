@@ -39,6 +39,7 @@ import { copyHtmlAndPng, copyPng, copyText } from '../io/clipboard';
 import { saveFile, safeFileName } from '../io/download';
 import { imageToBlock, loadImage, readPixels } from '../io/image';
 import { pickFile, pickFiles } from '../io/pickFile';
+import { encodeShareUrl } from '../io/shareLink';
 import { parseSheetJson, sliceSheetFrames } from '../engine/import/sheetJson';
 import { referenceFromFile } from '../io/reference';
 import { zip } from '../io/zip';
@@ -928,6 +929,28 @@ export function createActions(editor: Editor) {
       // The whole file, all its boards.
       const filename = `${safeFileName(fileNameOf(doc()))}${FILE_EXTENSION}`;
       await report(filename, saveFile(filename, fileToJson(editor.fileBoards()), 'application/json'));
+    },
+
+    async shareLink() {
+      // The whole file, all its boards and frames.
+      const baseUrl = `${location.origin}${location.pathname}`;
+      const result = await encodeShareUrl(fileToJson(editor.fileBoards()), baseUrl);
+      if (!result.ok) {
+        toast(t('toast.shareTooLarge'), {
+          label: t('toast.shareTooLargeAction'),
+          run: () => {
+            const filename = `${safeFileName(fileNameOf(doc()))}${FILE_EXTENSION}`;
+            void report(filename, saveFile(filename, fileToJson(editor.fileBoards()), 'application/json'));
+          },
+        });
+        return;
+      }
+
+      if (await copyText(result.url)) {
+        toast(t('toast.shareCopied'));
+      } else {
+        toast(t('toast.shareClipboardFailed'));
+      }
     },
 
     /** Each of the given files as its own .baipix, in one .zip: a copy of the drawings kept in the browser. */
