@@ -871,7 +871,8 @@ export const ja: Record<MessageKey, string> = {
   'toast.asepriteCelTooLarge': 'Asepriteのcelがインポート可能な最大面積{max}ピクセルを超えています。',
   'toast.notBaipix': '有効な.baipixファイルではありません。',
   'toast.shareCopied': '共有リンクをクリップボードにコピーしました。',
-  'toast.shareTooLarge': 'この作品はリンクにするには大きすぎます。代わりに .baipix ファイルとしてダウンロードしてください。',
+  'toast.shareTooLarge':
+    'この作品はリンクにするには大きすぎます。代わりに .baipix ファイルとしてダウンロードしてください。',
   'toast.shareTooLargeAction': '.baipixをダウンロード',
   'toast.shareClipboardFailed': 'リンクをクリップボードにコピーできませんでした。',
   'toast.shareInvalid': 'この共有リンクは無効または破損しています。',

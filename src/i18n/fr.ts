@@ -882,7 +882,8 @@ export const fr: Record<MessageKey, string> = {
   'toast.asepriteCelTooLarge': 'Le cel Aseprite dépasse la limite d’importation de {max} pixels.',
   'toast.notBaipix': "Ce n'est pas un fichier .baipix valide.",
   'toast.shareCopied': 'Lien de partage copié dans le presse-papiers.',
-  'toast.shareTooLarge': 'Ce dessin est trop volumineux pour un lien. Téléchargez-le plutôt en fichier .baipix.',
+  'toast.shareTooLarge':
+    'Ce dessin est trop volumineux pour un lien. Téléchargez-le plutôt en fichier .baipix.',
   'toast.shareTooLargeAction': 'Télécharger .baipix',
   'toast.shareClipboardFailed': 'Impossible de copier le lien dans le presse-papiers.',
   'toast.shareInvalid': 'Ce lien de partage est invalide ou corrompu.',
